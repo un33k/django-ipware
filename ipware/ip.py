@@ -8,8 +8,10 @@ Algorithms
 ----------
 * ``"modern"`` (the default): python-ipware's modern engine. Upgrading users
   pass nothing. An explicit argument always wins over the matching Django setting.
-* ``"legacy"``: the frozen django-ipware 7.x function, byte-for-byte
-  behavior, including its quirk that settings override explicit arguments.
+* ``"legacy"`` (deprecated): the frozen django-ipware 7.x function,
+  byte-for-byte behavior, including its quirk that settings override explicit
+  arguments. Selecting it emits a ``DeprecationWarning``; it will be removed in
+  a future major release.
 
 Django settings (all optional)
 ------------------------------
@@ -19,6 +21,7 @@ Django settings (all optional)
 ``IPWARE_STRICT``                strict chain validation (default ``True``)
 """
 
+import warnings
 from collections.abc import Iterable
 from typing import Literal, Optional, Tuple
 
@@ -34,6 +37,11 @@ ProxyOrder = Literal["left-most", "right-most"]
 
 _ALGORITHMS = ("modern", "legacy")
 _PROXY_ORDERS = ("left-most", "right-most")
+
+LEGACY_DEPRECATION_MESSAGE = (
+    "django-ipware's legacy algorithm (algorithm='legacy' / IPWARE_ALGORITHM = 'legacy') is "
+    "deprecated and will be removed in a future major release. Use the default (modern) algorithm."
+)
 
 
 def _setting(name: str, value):
@@ -76,6 +84,7 @@ def get_client_ip(
         raise ValueError(msg)
 
     if algorithm == "legacy":
+        warnings.warn(LEGACY_DEPRECATION_MESSAGE, DeprecationWarning, stacklevel=2)
         return legacy.get_client_ip(
             request,
             proxy_order=proxy_order,

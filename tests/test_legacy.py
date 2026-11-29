@@ -6,14 +6,20 @@ default (modern) algorithm, and V7SuiteOnLegacy re-runs it on legacy.
 
 import ipaddress
 import itertools
+import warnings
 from typing import ClassVar
 
 from django.http import HttpRequest
 from django.test import SimpleTestCase, override_settings
-from python_ipware import LegacyIpWare
+from python_ipware.legacy.engine import IpWare as LegacyIpWare
 
 from ipware import get_client_ip
 from tests.legacy import tests_ip as v7
+
+
+def setUpModule():
+    # Legacy is deprecated; this module exercises it on purpose.
+    warnings.filterwarnings("ignore", message=r"django-ipware's legacy algorithm", category=DeprecationWarning)
 
 
 def request_with(meta):

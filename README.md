@@ -35,8 +35,9 @@ On older Python or Django versions, use `django-ipware<8`.
 > [python-ipware](https://github.com/un33k/python-ipware), and you can use it directly in Django, Flask,
 > FastAPI or any WSGI/ASGI app. It also returns a `trusted_route` flag and `ipaddress` objects.
 
-> **Legacy:** the frozen 7.x behavior is still available with `algorithm="legacy"` or
-> `IPWARE_ALGORITHM = "legacy"`. See [Upgrading from 7.x](#upgrading-from-7x).
+> **Legacy (deprecated):** the frozen 7.x behavior is still available with `algorithm="legacy"` or
+> `IPWARE_ALGORITHM = "legacy"`, but it emits a `DeprecationWarning` and will be removed in a future
+> major release. See [Upgrading from 7.x](#upgrading-from-7x).
 
 ## What you get
 
@@ -156,7 +157,11 @@ flowchart LR
 
 ### Selection rules
 
-Headers are checked in precedence order. Every address is ranked:
+Without `proxy_count` / `proxy_trusted_ips`, headers are checked in precedence order. With either set,
+the first header present decides on its own; lower headers are not consulted, and the result is
+`(None, False)` if that header does not validate. So with proxy settings, set
+`IPWARE_META_PRECEDENCE_ORDER` to the header your proxies write (for example
+`("HTTP_X_FORWARDED_FOR", "REMOTE_ADDR")`). Every address is ranked:
 
 | Rank | Addresses | `is_routable` |
 | --- | --- | --- |
@@ -171,7 +176,9 @@ tie.
 
 Within one header, the client entry depends on your proxy settings:
 
-- **`proxy_count` / `proxy_trusted_ips` set:** the entry just before your trusted proxies.
+- **`proxy_count` / `proxy_trusted_ips` set:** the entry just before your trusted proxies. Entries that
+  are empty or not IPs (`unknown`, `for=_hidden`) still count as positions, so they never shift which
+  entry is the client.
 - **Neither set:** the first public entry in the chain, not only the first entry. So
   `10.0.0.1, 177.139.233.139` yields `177.139.233.139`. That entry may be an upstream proxy rather than
   the client. If you need to identify private clients (intranet, VPN), set `proxy_count` or
@@ -182,11 +189,12 @@ flowchart TD
     A["request.META"] --> B["Take the next header in precedence order"]
     B --> C{"Header present?"}
     C -->|no| B
-    C -->|yes| D["Split the chain: client, proxy1, proxy2"]
-    D --> E{"Matches proxy_count and proxy_trusted_ips?"}
-    E -->|no| B
-    E -->|yes| F["Pick the client entry"]
-    F --> G{"Public IP?"}
+    C -->|yes| K{"proxy_count or proxy_trusted_ips set?"}
+    K -->|yes| E{"Matches proxy_count and proxy_trusted_ips?"}
+    E -->|no| N["Return (None, False)"]
+    E -->|yes| F["Return the entry before the trusted proxies"]
+    K -->|no| D["Split the chain"]
+    D --> G{"Public IP in it?"}
     G -->|yes| H["Return (ip, True)"]
     G -->|no| I["Keep if it outranks the current fallback"]
     I --> B
@@ -256,6 +264,9 @@ reachable directly, because clients can send these headers themselves:
 IPWARE_META_PRECEDENCE_ORDER = ("HTTP_CF_CONNECTING_IP", "HTTP_X_FORWARDED_FOR", "REMOTE_ADDR")
 ```
 
+Do not combine this with `proxy_count` / `proxy_trusted_ips`: with proxy settings the first header present
+decides alone, and a single-IP header such as `CF-Connecting-IP` never has proxy hops to match.
+
 ## Trusted proxies
 
 If Django sits behind known proxies, pass them. Requests that did not come through them are rejected.
@@ -320,8 +331,9 @@ get_client_ip(request, proxy_count=1, proxy_trusted_ips=["198.84.193.157"])
 ## Strict mode
 
 By default, a malformed entry anywhere in a header (for example `unknown, 177.139.233.139`) makes that
-header untrusted, and the next header is checked. Pass `strict=False`, or set `IPWARE_STRICT = False`,
-to skip bad entries instead.
+header untrusted. Without proxy settings the next header is checked; with `proxy_count` /
+`proxy_trusted_ips` the result is `(None, False)`. Pass `strict=False`, or set `IPWARE_STRICT = False`,
+to skip bad entries instead (with proxy settings they still count as positions).
 
 ## Right-most client networks
 
@@ -370,8 +382,9 @@ MIDDLEWARE = [
 ## Upgrading from 7.x
 
 Upgrade and pass nothing: you get the modern engine. If anything changes in a way you don't want,
-add one setting and you're back on the exact 7.x results — while still getting the 8.x package,
-Django 6 support and fixes.
+add one setting and you're back on the exact 7.x results — while still getting the 8.x/9.x package,
+Django 6 support and fixes. The legacy algorithm keeps the 7.x proxy-header handling and does not
+include the stricter handling added in 9.0; move to the default algorithm to get it.
 
 ```mermaid
 flowchart TD
@@ -379,11 +392,13 @@ flowchart TD
     D --> T{"Your tests and results look right?"}
     T -->|"yes (most projects)"| M["Done. Enjoy the better IP selection"]
     T -->|"no, something changed"| L["settings.py:<br/>IPWARE_ALGORITHM = 'legacy'"]
-    L --> F["Exact 7.x results, frozen,<br/>on the 8.x package"]
+    L --> F["Exact 7.x results, frozen,<br/>on the 8.x/9.x package (deprecated)"]
     F -.->|"when you're ready"| D
 ```
 
-The legacy algorithm is frozen and takes no further changes. Use it for the whole project, or per call:
+The legacy algorithm is frozen, takes no further changes, and is deprecated: selecting it emits a
+`DeprecationWarning`, and it will be removed in a future major release. Use it for the whole project,
+or per call:
 
 ```python
 # settings.py: the whole project
@@ -394,7 +409,7 @@ IPWARE_ALGORITHM = "legacy"
 get_client_ip(request, algorithm="legacy")
 ```
 
-Where the default differs from 7.x, it is always toward a better answer:
+Where the default differs from 7.x, it is always toward a better or stricter answer:
 
 | Request | Modern (default) | Legacy (7.x) |
 | --- | --- | --- |
