@@ -1,3 +1,10 @@
+# 9.0.1
+
+Docs and packaging only; no code changes.
+- PyPI page shows the README diagrams as images (PyPI does not render Mermaid); the `Forwarded`
+  diagram label renders on GitHub again.
+- Source formatted with ruff throughout, including the frozen legacy function (layout only).
+
 # 9.0.0
 
 Built on python-ipware 5.0. Reported by Sang Nguyen (sangn6767@gmail.com).

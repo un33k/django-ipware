@@ -105,7 +105,7 @@ class ProxyHardening(SimpleTestCase):
 class PublicSurface(SimpleTestCase):
     def test_exports(self):
         self.assertEqual(sorted(ipware.__all__), ["__version__", "get_client_ip"])
-        self.assertEqual(ipware.__version__, "9.0.0")
+        self.assertEqual(ipware.__version__, "9.0.1")
 
     def test_app_config(self):
         self.assertEqual(apps.get_app_config("ipware").name, "ipware")

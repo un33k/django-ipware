@@ -43,6 +43,7 @@ On older Python or Django versions, use `django-ipware<8`.
 
 Messy, forgeable request headers in; one clean, ranked client IP out.
 
+<!-- pypi-diagram: what-you-get -->
 ```mermaid
 flowchart LR
     subgraph IN["What arrives in request.META"]
@@ -60,6 +61,7 @@ flowchart LR
 
 ## What it's used for
 
+<!-- pypi-diagram: what-it-s-used-for -->
 ```mermaid
 flowchart LR
     R["Django request"] --> I["get_client_ip(request)"]
@@ -72,6 +74,7 @@ flowchart LR
 
 ## How it fits together
 
+<!-- pypi-diagram: how-it-fits-together -->
 ```mermaid
 flowchart LR
     REQ["request.META"] --> DJ["django-ipware<br/>get_client_ip()"]
@@ -93,6 +96,7 @@ clients and proxies, and can be forged. If you use `django-ipware` for authentic
 or anti-fraud, configure `proxy_trusted_ips` and/or `proxy_count` for your network topology and treat
 it as one layer alongside your firewall — never as the only defense.
 
+<!-- pypi-diagram: security-notice -->
 ```mermaid
 sequenceDiagram
     participant A as Attacker (real IP 8.8.8.8)
@@ -147,6 +151,7 @@ Each setting applies only when the matching argument is not passed. **An explici
 | `IPWARE_META_PROXY_COUNT` | `proxy_count` | not enforced |
 | `IPWARE_STRICT` | `strict` | `True` |
 
+<!-- pypi-diagram: settings -->
 ```mermaid
 flowchart LR
     Q{"Argument passed?"} -->|yes| USE_ARG["Use the argument"]
@@ -184,6 +189,7 @@ Within one header, the client entry depends on your proxy settings:
   the client. If you need to identify private clients (intranet, VPN), set `proxy_count` or
   `proxy_trusted_ips` so the client position is fixed.
 
+<!-- pypi-diagram: selection-rules -->
 ```mermaid
 flowchart TD
     A["request.META"] --> B["Take the next header in precedence order"]
@@ -290,6 +296,7 @@ get_client_ip(request, proxy_trusted_ips=["100.64.0.0/10"])                     
 get_client_ip(request, proxy_trusted_ips=["198.84.193.157"], strict=False)
 ```
 
+<!-- pypi-diagram: trusted-proxies -->
 ```mermaid
 flowchart LR
     RC["Real client<br/>8.8.8.8"] --> LB["Trusted proxy<br/>198.84.193.157"]
@@ -315,6 +322,7 @@ Or for the whole project:
 IPWARE_META_PROXY_COUNT = 2
 ```
 
+<!-- pypi-diagram: proxy-count -->
 ```mermaid
 flowchart LR
     C["Client<br/>8.8.8.8"] --> P1["Proxy 1<br/>104.16.0.1"] --> P2["Proxy 2<br/>34.120.0.1"] --> APP["Django<br/>proxy_count=2"]
@@ -344,6 +352,7 @@ the originating client left-most. For the rare network that puts it right-most:
 get_client_ip(request, proxy_order="right-most")
 ```
 
+<!-- pypi-diagram: right-most-client-networks -->
 ```mermaid
 flowchart LR
     S["Standard: client, proxy1, proxy2"] -->|"left-most (default)"| A["client = first entry"]
@@ -386,6 +395,7 @@ add one setting and you're back on the exact 7.x results — while still getting
 Django 6 support and fixes. The legacy algorithm keeps the 7.x proxy-header handling and does not
 include the stricter handling added in 9.0; move to the default algorithm to get it.
 
+<!-- pypi-diagram: upgrading-from-7-x -->
 ```mermaid
 flowchart TD
     U["pip install --upgrade django-ipware"] --> D["Default: modern engine<br/>(no code changes)"]
