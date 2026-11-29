@@ -50,8 +50,8 @@ classifiers = [
 ]
 dependencies = [
     "Django>=5.2",
-    # 4.1 is the first release with the modern/legacy engine router this package relies on.
-    "python-ipware>=4.1.0,<5",
+    # 5.0 hardens proxy-header handling; earlier releases must not be resolved.
+    "python-ipware>=5.0.0,<6",
 ]
 
 [project.urls]

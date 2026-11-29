@@ -2,7 +2,7 @@ from typing import Iterable, Literal, Optional, Tuple
 
 from django.conf import settings
 from django.http import HttpRequest
-from python_ipware import LegacyIpWare as IpWare  # frozen v3 engine (7.x behavior)
+from python_ipware.legacy.engine import IpWare  # frozen v3 engine (7.x behavior)
 
 
 def get_client_ip(

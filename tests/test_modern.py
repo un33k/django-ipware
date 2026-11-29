@@ -2,6 +2,7 @@
 
 import ipaddress
 import itertools
+import warnings
 from typing import ClassVar
 
 from django.http import HttpRequest
@@ -12,6 +13,11 @@ from python_ipware.modern.parsers import TIER_GLOBAL, ip_tier
 from ipware import get_client_ip
 
 XFF = "HTTP_X_FORWARDED_FOR"
+
+
+def setUpModule():
+    # Legacy is deprecated; the side-by-side comparisons here use it on purpose.
+    warnings.filterwarnings("ignore", message=r"django-ipware's legacy algorithm", category=DeprecationWarning)
 
 
 def request_with(meta):
