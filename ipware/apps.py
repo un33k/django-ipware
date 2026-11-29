@@ -6,5 +6,6 @@ class IPwareConfig(AppConfig):
     """
     Configuration entry point for the ipware app
     """
-    label = name = 'ipware'
+
+    label = name = "ipware"
     verbose_name = _("ipware app")
