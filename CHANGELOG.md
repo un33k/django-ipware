@@ -7,7 +7,7 @@ Docs and packaging only; no code changes.
 
 # 9.0.0
 
-Built on python-ipware 5.0. Reported by Sang Nguyen (sangn6767@gmail.com).
+Built on python-ipware 5.0. Reported by Sang Nguyen (sangn6767@gmail.com, [@Sengtocxoen](https://github.com/Sengtocxoen)). Advisory: [GHSA-4wmw-3q4r-jq9c](https://github.com/un33k/django-ipware/security/advisories/GHSA-4wmw-3q4r-jq9c).
 
 - Requires `python-ipware>=5.0.0,<6`: stricter handling of malformed proxy header values. All users are
   encouraged to upgrade to 9.0.0+.
