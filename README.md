@@ -264,6 +264,9 @@ reachable directly, because clients can send these headers themselves:
 IPWARE_META_PRECEDENCE_ORDER = ("HTTP_CF_CONNECTING_IP", "HTTP_X_FORWARDED_FOR", "REMOTE_ADDR")
 ```
 
+Do not combine this with `proxy_count` / `proxy_trusted_ips`: with proxy settings the first header present
+decides alone, and a single-IP header such as `CF-Connecting-IP` never has proxy hops to match.
+
 ## Trusted proxies
 
 If Django sits behind known proxies, pass them. Requests that did not come through them are rejected.
@@ -328,8 +331,9 @@ get_client_ip(request, proxy_count=1, proxy_trusted_ips=["198.84.193.157"])
 ## Strict mode
 
 By default, a malformed entry anywhere in a header (for example `unknown, 177.139.233.139`) makes that
-header untrusted, and the next header is checked. Pass `strict=False`, or set `IPWARE_STRICT = False`,
-to skip bad entries instead.
+header untrusted. Without proxy settings the next header is checked; with `proxy_count` /
+`proxy_trusted_ips` the result is `(None, False)`. Pass `strict=False`, or set `IPWARE_STRICT = False`,
+to skip bad entries instead (with proxy settings they still count as positions).
 
 ## Right-most client networks
 
@@ -379,7 +383,8 @@ MIDDLEWARE = [
 
 Upgrade and pass nothing: you get the modern engine. If anything changes in a way you don't want,
 add one setting and you're back on the exact 7.x results — while still getting the 8.x/9.x package,
-Django 6 support and fixes.
+Django 6 support and fixes. The legacy algorithm keeps the 7.x proxy-header handling and does not
+include the stricter handling added in 9.0; move to the default algorithm to get it.
 
 ```mermaid
 flowchart TD
@@ -404,7 +409,7 @@ IPWARE_ALGORITHM = "legacy"
 get_client_ip(request, algorithm="legacy")
 ```
 
-Where the default differs from 7.x, it is always toward a better answer:
+Where the default differs from 7.x, it is always toward a better or stricter answer:
 
 | Request | Modern (default) | Legacy (7.x) |
 | --- | --- | --- |

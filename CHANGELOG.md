@@ -10,6 +10,7 @@ Built on python-ipware 5.0. Reported by Sang Nguyen (sangn6767@gmail.com).
   proxies write.
 - Deprecate the legacy algorithm (`algorithm="legacy"` / `IPWARE_ALGORITHM = "legacy"`). It now emits a
   `DeprecationWarning` and will be removed in a future major release; move to the default algorithm.
+  The legacy algorithm keeps the 7.x proxy-header handling and does not include the stricter handling.
 
 # 8.0.0
 

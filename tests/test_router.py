@@ -65,8 +65,10 @@ class LegacyDeprecation(SimpleTestCase):
 
     @override_settings(IPWARE_ALGORITHM="legacy")
     def test_legacy_setting_warns(self):
-        with self.assertWarns(DeprecationWarning):
+        with self.assertWarns(DeprecationWarning) as cm:
             resolve()
+        self.assertEqual(str(cm.warning), LEGACY_DEPRECATION_MESSAGE)
+        self.assertEqual(cm.filename, __file__)
 
     def test_modern_does_not_warn(self):
         with warnings.catch_warnings():
@@ -87,6 +89,17 @@ class ProxyHardening(SimpleTestCase):
         for strict in (True, False):
             with self.subTest(strict=strict):
                 self.assertEqual(get_client_ip(request, proxy_count=1, strict=strict), (None, False))
+
+    @override_settings(IPWARE_META_PROXY_COUNT=1)
+    def test_proxy_count_setting_uses_first_header_only(self):
+        request = HttpRequest()
+        request.META = {"HTTP_X_FORWARDED_FOR": "10.0.0.1, 198.51.100.10", "HTTP_CLIENT_IP": "9.9.9.9, 7.7.7.7"}
+        self.assertEqual(get_client_ip(request), ("10.0.0.1", False))
+
+    def test_invalid_hop_keeps_its_position(self):
+        request = HttpRequest()
+        request.META = {"HTTP_X_FORWARDED_FOR": "9.9.9.9, 8.8.4.4, unknown"}
+        self.assertEqual(get_client_ip(request, proxy_count=1, strict=False), ("8.8.4.4", True))
 
 
 class PublicSurface(SimpleTestCase):

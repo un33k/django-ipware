@@ -6,9 +6,8 @@ default (modern) algorithm, and V7SuiteOnLegacy re-runs it on legacy.
 
 import ipaddress
 import itertools
-from typing import ClassVar
-
 import warnings
+from typing import ClassVar
 
 from django.http import HttpRequest
 from django.test import SimpleTestCase, override_settings
