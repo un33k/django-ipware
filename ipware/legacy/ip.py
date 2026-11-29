@@ -7,21 +7,20 @@ from python_ipware.legacy.engine import IpWare  # frozen v3 engine (7.x behavior
 
 def get_client_ip(
     request: HttpRequest,
-    proxy_order: Literal['left-most', 'right-most'] = 'left-most',
+    proxy_order: Literal["left-most", "right-most"] = "left-most",
     proxy_count: Optional[int] = None,
     proxy_trusted_ips: Optional[Iterable[str]] = None,
     request_header_order: Optional[Iterable[str]] = None,
     strict: bool = True,
 ) -> Tuple[str, bool]:
-    leftmost = proxy_order == 'left-most'
-    request_header_order = getattr(settings, 'IPWARE_META_PRECEDENCE_ORDER', request_header_order)
-    strict = getattr(settings, 'IPWARE_STRICT', strict)
+    leftmost = proxy_order == "left-most"
+    request_header_order = getattr(settings, "IPWARE_META_PRECEDENCE_ORDER", request_header_order)
+    strict = getattr(settings, "IPWARE_STRICT", strict)
 
     # Instantiate IpWare with values from the function arguments
-    ipw = IpWare(precedence=request_header_order,
-                 leftmost=leftmost,
-                 proxy_count=proxy_count,
-                 proxy_list=proxy_trusted_ips)
+    ipw = IpWare(
+        precedence=request_header_order, leftmost=leftmost, proxy_count=proxy_count, proxy_list=proxy_trusted_ips
+    )
 
     ip, _ = ipw.get_client_ip(request.META, strict)
 

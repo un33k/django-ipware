@@ -47,7 +47,7 @@ Messy, forgeable request headers in; one clean, ranked client IP out.
 flowchart LR
     subgraph IN["What arrives in request.META"]
         H1["X-Forwarded-For:<br/>unknown, 10.0.0.1, 177.139.233.139:443"]
-        H2["Forwarded:<br/>for=&quot;[2001:db8::1]:4711&quot;"]
+        H2["Forwarded:<br/>for=#quot;[2001:db8::1]:4711#quot;"]
         H3["CF-Connecting-IP, X-Real-IP,<br/>30+ CDN and proxy headers"]
         H4["REMOTE_ADDR"]
     end

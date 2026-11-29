@@ -92,11 +92,15 @@ include = [
 [tool.ruff]
 line-length = 120
 target-version = "py310"
-# The legacy 7.x function and its tests are frozen, so newer lint rules
-# must not force edits there.
-extend-exclude = ["ipware/legacy", "tests/legacy"]
+
+[tool.ruff.format]
+# Docs keep hand-aligned comments in their code examples.
+exclude = ["*.md"]
 
 [tool.ruff.lint]
+# The legacy 7.x function and its tests are frozen, so newer lint rules must
+# not force edits there. They are still formatted (layout only).
+exclude = ["ipware/legacy/*", "tests/legacy/*"]
 select = [
     "B",
     "C4",
